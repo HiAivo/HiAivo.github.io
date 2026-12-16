@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aivo</title>
+<style>
+:root{--bg:#f6f7f6;--card:#fff;--fg:#17201c;--muted:#5d6b64;--line:#dde3df;--accent:#1f6f54;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#111513;--card:#191f1c;--fg:#e8eeea;--muted:#98a69f;--line:#2b3430;--accent:#6fcaa5;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:520px;margin:auto;padding:48px 20px}
+header{text-align:center}
+.avatar{width:88px;height:88px;border-radius:50%;margin:auto;display:grid;place-items:center;background:var(--accent);color:var(--bg);font-size:30px;font-weight:600;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+h1{font-size:24px;margin:16px 0 4px}
+p{margin:0;color:var(--muted)}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:20px;margin:16px 0 32px}
+a{color:inherit}
+nav a{color:var(--accent);font-weight:600;text-decoration:none}
+input{width:100%;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:inherit}
+h2{font-size:14px;color:var(--muted);margin:28px 0 10px}
+.link{display:flex;margin-bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.link:hover{border-color:var(--accent)}
+.link a{flex:1;min-width:0;padding:14px 16px;text-decoration:none}
+.link strong{display:block}
+.link small{color:var(--muted)}
+.baru{margin-left:8px;font-size:12px;color:var(--accent)}
+button{border:0;border-left:1px solid var(--line);background:none;color:var(--muted);padding:0 14px;cursor:pointer;font:inherit;font-size:13px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#share{display:block;margin:32px auto 0;border:1px solid var(--line);border-radius:10px;padding:10px 18px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="avatar" id="avatar"></div>
+    <h1 id="nama"></h1>
+    <p id="bio"></p>
+    <nav id="sosmed"></nav>
+  </header>
+  <input id="cari" type="search" placeholder="Cari materi..." aria-label="Cari materi">
+  <div id="daftar"></div>
+  <button id="share">Bagikan halaman ini</button>
+</main>
+<script>
+// ===== GANTI BAGIAN INI SAJA =====
+const PROFIL = {
+  nama: "Aivo",
+  bio: "Sharing is caring",
+  foto: "" // contoh: "foto.jpg" (kosong = inisial)
+};
+const SOSMED = [
+  // contoh: ["Instagram", "https://instagram.com/username"],
+];
+const LINKS = [
+  {kategori:"File", judul:"File PDF", ket:"Buka di Google Drive", url:"https://drive.google.com/file/d/1_is1ifnRv-85E-f-3wKmM9qhYJUeXvCp/view", baru:true}
+];
+// =================================
+
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+
+document.title = PROFIL.nama;
+$("nama").textContent = PROFIL.nama;
+$("bio").textContent = PROFIL.bio;
+$("avatar").append(PROFIL.foto
+  ? el("img", {src: PROFIL.foto, alt: PROFIL.nama})
+  : PROFIL.nama.split(" ").map(k => k[0]).join("").slice(0, 2));
+SOSMED.forEach(([t, u]) => $("sosmed").append(el("a", {textContent:t, href:u, target:"_blank", rel:"noopener"})));
+
+async function salin(teks, tombol) {
+  const asli = tombol.textContent;
+  try { await navigator.clipboard.writeText(teks); tombol.textContent = "Tersalin"; }
+  catch { prompt("Salin link ini:", teks); }
+  setTimeout(() => tombol.textContent = asli, 1500);
+}
+
+function tampilkan(q = "") {
+  const hasil = LINKS.filter(l => (l.judul + l.ket + l.kategori).toLowerCase().includes(q.toLowerCase()));
+  $("daftar").replaceChildren();
+  [...new Set(hasil.map(l => l.kategori))].forEach(kat => {
+    $("daftar").append(el("h2", {textContent: kat}));
+    hasil.filter(l => l.kategori === kat).forEach(l => {
+      const kartu = el("div", {className:"link"});
+      const a = el("a", {href:l.url, target:"_blank", rel:"noopener"});
+      const judul = el("strong", {textContent:l.judul});
+      if (l.baru) judul.append(el("span", {className:"baru", textContent:"Baru"}));
+      a.append(judul, el("small", {textContent:l.ket}));
+      const b = el("button", {textContent:"Salin"});
+      b.onclick = () => salin(l.url, b);
+      kartu.append(a, b);
+      $("daftar").append(kartu);
+    });
+  });
+  if (!hasil.length) $("daftar").append(el("p", {textContent:"Tidak ketemu. Coba kata kunci lain.", style:"margin-top:24px;text-align:center"}));
+}
+$("cari").oninput = e => tampilkan(e.target.value);
+$("share").onclick = () => navigator.share
+  ? navigator.share({title: PROFIL.nama, url: location.href}).catch(() => {})
+  : salin(location.href, $("share"));
+$("cari").hidden = LINKS.length < 5;
+tampilkan();
+</script>
+</body>
+</html>
