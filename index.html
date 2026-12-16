@@ -30,6 +30,14 @@ h2{font-size:14px;color:var(--muted);margin:28px 0 10px}
 button{border:0;border-left:1px solid var(--line);background:none;color:var(--muted);padding:0 14px;cursor:pointer;font:inherit;font-size:13px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #share{display:block;margin:32px auto 0;border:1px solid var(--line);border-radius:10px;padding:10px 18px}
+/* gaya tombol ala Linktree */
+.link{border-radius:999px;border:0;background:var(--accent);color:var(--bg);margin-bottom:14px}
+.link a{text-align:center;padding:16px 8px 16px 56px}
+.link small{color:inherit;opacity:.85}
+.link .baru{color:inherit;border:1px solid;border-radius:99px;padding:1px 8px}
+.link button{border:0;color:inherit;width:56px;padding:0 10px 0 0}
+.link:hover{filter:brightness(1.08)}
+h2{text-align:center}
 </style>
 </head>
 <body>
@@ -59,6 +67,10 @@ const LINKS = [
 ];
 // =================================
 
+const AKUN_X = "hiaivo";
+let terbuka = false;
+try { terbuka = localStorage.getItem("sudahFollow") === "1"; } catch {}
+
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
 
@@ -77,6 +89,12 @@ async function salin(teks, tombol) {
   setTimeout(() => tombol.textContent = asli, 1500);
 }
 
+function buka() {
+  terbuka = true;
+  try { localStorage.setItem("sudahFollow", "1"); } catch {}
+  tampilkan($("cari").value);
+}
+
 function tampilkan(q = "") {
   const hasil = LINKS.filter(l => (l.judul + l.ket + l.kategori).toLowerCase().includes(q.toLowerCase()));
   $("daftar").replaceChildren();
@@ -91,6 +109,13 @@ function tampilkan(q = "") {
       const b = el("button", {textContent:"Salin"});
       b.onclick = () => salin(l.url, b);
       kartu.append(a, b);
+      if (!terbuka) {
+        a.href = "https://x.com/intent/follow?screen_name=" + AKUN_X;
+        a.querySelector("small").textContent = "🔒 Follow @" + AKUN_X + " di X untuk membuka";
+        a.onclick = () => setTimeout(buka, 3000);
+        b.remove();
+        a.style.paddingRight = "56px";
+      }
       $("daftar").append(kartu);
     });
   });
